@@ -1,6 +1,15 @@
 # Ignore compiled code
 dist
 
+# Homebridge dev container runtime data
+homebridge-data/node_modules
+homebridge-data/persist
+homebridge-data/accessories
+homebridge-data/package-lock.json
+homebridge-data/homebridgeContainer.json
+homebridge-data/.npmrc
+homebridge-data/**/**
+
 # ------------- Defaults ------------- #
 
 # Logs
@@ -118,3 +127,6 @@ dist
 .yarn/unplugged
 .yarn/build-state.yml
 .pnp.*
+.claude
+Dockerfile.dev
+docker-compose.yml

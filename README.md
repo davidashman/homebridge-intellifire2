@@ -1,191 +1,168 @@
 <p align="center">
-
 <img src="https://github.com/homebridge/branding/raw/latest/logos/homebridge-wordmark-logo-vertical.png" width="150">
-
 </p>
 
-<span align="center">
+# homebridge-intellifire2
 
-# Homebridge Platform Plugin Template
+A Homebridge plugin for Intellifire (Hearth & Home) fireplaces. Connects via the Intellifire cloud API to expose your fireplace and its features as accessories in the Apple Home app.
 
-</span>
+## Installation
 
-This is a template Homebridge dynamic platform plugin and can be used as a base to help you get started developing your own plugin.
-
-This template should be used in conjunction with the [developer documentation](https://developers.homebridge.io/). A full list of all supported service types, and their characteristics is available on this site.
-
-### Clone As Template
-
-Click the link below to create a new GitHub Repository using this template, or click the *Use This Template* button above.
-
-<span align="center">
-
-### [Create New Repository From Template](https://github.com/homebridge/homebridge-plugin-template/generate)
-
-</span>
-
-### Setup Development Environment
-
-To develop Homebridge plugins you must have Node.js 18 or later installed, and a modern code editor such as [VS Code](https://code.visualstudio.com/). This plugin template uses [TypeScript](https://www.typescriptlang.org/) to make development easier and comes with pre-configured settings for [VS Code](https://code.visualstudio.com/) and ESLint. If you are using VS Code install these extensions:
-
-- [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint)
-
-### Install Development Dependencies
-
-Using a terminal, navigate to the project folder and run this command to install the development dependencies:
+Install via the Homebridge UI, or manually:
 
 ```shell
-$ npm install
+npm install -g homebridge-intellifire2
 ```
 
-### Update package.json
+## Configuration
 
-Open the [`package.json`](./package.json) and change the following attributes:
+Configure the plugin through the Homebridge UI, or add it manually to your `config.json`:
 
-- `name` - this should be prefixed with `homebridge-` or `@username/homebridge-`, is case-sensitive, and contains no spaces nor special characters apart from a dash `-`
-- `displayName` - this is the "nice" name displayed in the Homebridge UI
-- `repository.url` - Link to your GitHub repo
-- `bugs.url` - Link to your GitHub repo issues page
-
-When you are ready to publish the plugin you should set `private` to false, or remove the attribute entirely.
-
-### Update Plugin Defaults
-
-Open the [`src/settings.ts`](./src/settings.ts) file and change the default values:
-
-- `PLATFORM_NAME` - Set this to be the name of your platform. This is the name of the platform that users will use to register the plugin in the Homebridge `config.json`.
-- `PLUGIN_NAME` - Set this to be the same name you set in the [`package.json`](./package.json) file. 
-
-Open the [`config.schema.json`](./config.schema.json) file and change the following attribute:
-
-- `pluginAlias` - set this to match the `PLATFORM_NAME` you defined in the previous step.
-
-### Build Plugin
-
-TypeScript needs to be compiled into JavaScript before it can run. The following command will compile the contents of your [`src`](./src) directory and put the resulting code into the `dist` folder.
-
-```shell
-$ npm run build
-```
-
-### Link To Homebridge
-
-Run this command so your global installation of Homebridge can discover the plugin in your development environment:
-
-```shell
-$ npm link
-```
-
-You can now start Homebridge, use the `-D` flag, so you can see debug log messages in your plugin:
-
-```shell
-$ homebridge -D
-```
-
-### Watch For Changes and Build Automatically
-
-If you want to have your code compile automatically as you make changes, and restart Homebridge automatically between changes, you first need to add your plugin as a platform in `~/.homebridge/config.json`:
-```
+```json
 {
-...
-    "platforms": [
-        {
-            "name": "Config",
-            "port": 8581,
-            "platform": "config"
-        },
-        {
-            "name": "<PLUGIN_NAME>",
-            //... any other options, as listed in config.schema.json ...
-            "platform": "<PLATFORM_NAME>"
-        }
-    ]
+  "platforms": [
+    {
+      "platform": "Intellifire",
+      "name": "Intellifire",
+      "username": "your@email.com",
+      "password": "yourpassword",
+      "flameHeightAs": "fan",
+      "hidePilot": false,
+      "hideSensor": false,
+      "hideBlower": false,
+      "hideLight": false,
+      "hideFanSpeed": false,
+      "hideThermostat": false,
+      "hideColdClimate": false,
+      "hideTimer": false
+    }
+  ]
 }
 ```
 
-and then you can run:
+### Configuration Options
 
-```shell
-$ npm run watch
-```
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `username` | string | — | Your Intellifire account email |
+| `password` | string | — | Your Intellifire account password |
+| `temperatureUnit` | `"F"` \| `"C"` | `"F"` | Temperature unit used by your fireplace's API and shown in Home |
+| `flameHeightAs` | `"fan"` \| `"dimmer"` | `"fan"` | Show flame height as a Fan or a Dimmer Light Switch in Home |
+| `hidePilot` | boolean | `false` | Hide the Pilot Mode switch |
+| `hideSensor` | boolean | `false` | Hide the Fireplace Valve contact sensor |
+| `hideBlower` | boolean | `false` | Hide the Flame Height control |
+| `hideLight` | boolean | `false` | Hide the Ambient Light control |
+| `hideFanSpeed` | boolean | `false` | Hide the Fan Speed control |
+| `hideThermostat` | boolean | `false` | Hide the Thermostat |
+| `hideColdClimate` | boolean | `false` | Hide the Cold Climate Mode switch |
+| `hideTimer` | boolean | `false` | Hide the Sleep Timer switch |
 
-This will launch an instance of Homebridge in debug mode which will restart every time you make a change to the source code. It will load the config stored in the default location under `~/.homebridge`. You may need to stop other running instances of Homebridge while using this command to prevent conflicts. You can adjust the Homebridge startup command in the [`nodemon.json`](./nodemon.json) file.
+## Home App Accessories
 
-### Customise Plugin
+Each fireplace is exposed as a single accessory with multiple services. You can hide any service you don't need via the config options above.
 
-You can now start customising the plugin template to suit your requirements.
+### Power
+**Type:** Switch
 
-- [`src/platform.ts`](./src/platform.ts) - this is where your device setup and discovery should go.
-- [`src/fireplace.ts`](./src/platformAccessory.ts) - this is where your accessory control logic should go, you can rename or create multiple instances of this file for each accessory type you need to implement as part of your platform plugin. You can refer to the [developer documentation](https://developers.homebridge.io/) to see what characteristics you need to implement for each service type.
-- [`config.schema.json`](./config.schema.json) - update the config schema to match the config you expect from the user. See the [Plugin Config Schema Documentation](https://developers.homebridge.io/#/config-schema).
+Turns the fireplace on or off. Turning on Power automatically turns off Pilot Mode (they are mutually exclusive).
 
-### Versioning Your Plugin
+---
 
-Given a version number `MAJOR`.`MINOR`.`PATCH`, such as `1.4.3`, increment the:
+### Pilot Mode
+**Type:** Switch  
+**Config to hide:** `hidePilot: true`
 
-1. **MAJOR** version when you make breaking changes to your plugin,
-2. **MINOR** version when you add functionality in a backwards compatible manner, and
-3. **PATCH** version when you make backwards compatible bug fixes.
+Keeps the pilot light on without igniting the main flame. Turning on Pilot Mode automatically turns off Power.
 
-You can use the `npm version` command to help you with this:
+---
 
-```shell
-# major update / breaking changes
-$ npm version major
+### Fireplace Valve
+**Type:** Contact Sensor  
+**Config to hide:** `hideSensor: true`
 
-# minor update / new features
-$ npm version update
+Read-only. Shows open (detected) when the fireplace valve is active. Useful for automations that need to confirm the fireplace is actually burning.
 
-# patch / bugfixes
-$ npm version patch
-```
+---
 
-### Publish Package
+### Flame Height
+**Type:** Fan (default) or Dimmer Light Switch  
+**Config to hide:** `hideBlower: true`  
+**Config to change type:** `flameHeightAs: "fan"` or `"dimmer"`
 
-When you are ready to publish your plugin to [npm](https://www.npmjs.com/), make sure you have removed the `private` attribute from the [`package.json`](./package.json) file then run:
+Controls the height of the flame.
 
-```shell
-$ npm publish
-```
+| Setting | Value |
+|---------|-------|
+| Off | 0 |
+| Level 1 | 1 (Fan: speed 1/4 · Dimmer: 25%) |
+| Level 2 | 2 (Fan: speed 2/4 · Dimmer: 50%) |
+| Level 3 | 3 (Fan: speed 3/4 · Dimmer: 75%) |
+| Level 4 | 4 (Fan: speed 4/4 · Dimmer: 100%) |
 
-If you are publishing a scoped plugin, i.e. `@username/homebridge-xxx` you will need to add `--access=public` to command the first time you publish.
+---
 
-#### Publishing Beta Versions
+### Ambient Light
+**Type:** Lightbulb (with brightness)  
+**Config to hide:** `hideLight: true`
 
-You can publish *beta* versions of your plugin for other users to test before you release it to everyone.
+Controls the decorative ambient light on the fireplace unit.
 
-```shell
-# create a new pre-release version (eg. 2.1.0-beta.1)
-$ npm version prepatch --preid beta
+| Setting | Value |
+|---------|-------|
+| Off | 0 |
+| Low | 1 (~33%) |
+| Medium | 2 (~67%) |
+| High | 3 (100%) |
 
-# publish to @beta
-$ npm publish --tag=beta
-```
+---
 
-Users can then install the  *beta* version by appending `@beta` to the install command, for example:
+### Fan Speed
+**Type:** Fan (with rotation speed)  
+**Config to hide:** `hideFanSpeed: true`
 
-```shell
-$ sudo npm install -g homebridge-example-plugin@beta
-```
+Controls the blower fan speed. Only relevant if your unit has a powered blower.
 
-### Best Practices
-Consider creating your plugin with the [Homebridge Verified](https://github.com/homebridge/verified) criteria in mind. This will help you to create a plugin that is easy to use and works well with Homebridge.
-You can then submit your plugin to the Homebridge Verified list for review.
-The most up-to-date criteria can be found [here](https://github.com/homebridge/verified#requirements).
-For reference, the current criteria are:
+| Setting | Value |
+|---------|-------|
+| Off | 0 |
+| Levels 1–6 | 1–6 (mapped to 0–100%) |
 
-- The plugin must successfully install.
-- The plugin must implement the [Homebridge Plugin Settings GUI](https://github.com/oznu/homebridge-config-ui-x/wiki/Developers:-Plugin-Settings-GUI).
-- The plugin must not start unless it is configured.
-- The plugin must not execute post-install scripts that modify the users' system in any way.
-- The plugin must not contain any analytics or calls that enable you to track the user.
-- The plugin must not throw unhandled exceptions, the plugin must catch and log its own errors.
-- The plugin must be published to npm and the source code available on GitHub.
-  - A GitHub release - with patch notes - should be created for every new version of your plugin.
-- The plugin must run on all [supported LTS versions of Node.js](https://github.com/homebridge/homebridge/wiki/How-To-Update-Node.js), at the time of writing this is Node.js v16 and v18.
-- The plugin must not require the user to run Homebridge in a TTY or with non-standard startup parameters, even for initial configuration.
-- If the plugin needs to write files to disk (cache, keys, etc.), it must store them inside the Homebridge storage directory.
+---
 
-### Useful Links
-Note these links are here for help but are not supported/verified by the Homebridge team
-- [Custom Characteristics](https://github.com/homebridge/homebridge-plugin-template/issues/20)
+### Thermostat
+**Type:** Thermostat  
+**Config to hide:** `hideThermostat: true`
+
+Exposes the fireplace thermostat as a HomeKit Thermostat accessory.
+
+- **Current Temperature** — read-only sensor value from the fireplace, displayed in °F
+- **Target Temperature** — sets the thermostat setpoint, displayed in °F (range: 60–90 °F)
+- **Heating Mode** — Heat turns the fireplace on; Off turns it off (synced with the Power switch)
+
+The `temperatureUnit` config option controls how the Home app displays temperatures. The Intellifire API always uses Celsius internally — `temperatureUnit` only affects the display unit shown in the Home app tile.
+
+Useful for automations like "if room temperature drops below 65°F, turn on the fireplace."
+
+---
+
+### Cold Climate Mode
+**Type:** Switch  
+**Config to hide:** `hideColdClimate: true`
+
+Enables cold climate mode on the fireplace. Refer to your fireplace manual for details on what this mode does for your specific unit.
+
+---
+
+### Sleep Timer
+**Type:** Switch  
+**Config to hide:** `hideTimer: true`
+
+Activates the fireplace's built-in sleep timer. When enabled, the fireplace will shut off automatically after its configured timer duration.
+
+---
+
+## Notes
+
+- Not all features are available on all Intellifire fireplace models. If a field is not returned by your unit's API, the accessory will show its default/last-known state.
+- The thermostat temperature range and units depend on your fireplace model. Values are passed through as-is from the API (assumed Celsius).
+- The Power switch and Thermostat heating mode are kept in sync — changing one updates the other in the Home app.
