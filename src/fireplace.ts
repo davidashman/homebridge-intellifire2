@@ -1,6 +1,6 @@
-import {Service, PlatformAccessory, CharacteristicValue} from 'homebridge';
-import {IntellifirePlatform} from './platform.js';
-import {clearTimeout} from 'timers';
+import { Service, PlatformAccessory, CharacteristicValue } from 'homebridge';
+import { IntellifirePlatform } from './platform.js';
+import { clearTimeout } from 'timers';
 
 export class Fireplace {
   private readonly service: Service;
@@ -68,9 +68,10 @@ export class Fireplace {
     return this.accessory.context.device;
   }
 
-  handleResponse(response) {
-    if (response.ok) {
-      response.json().then(data => {
+  handleResponse(response: unknown) {
+    const _response = response as Response;
+    if (_response.ok) {
+      _response.json().then(data => {
         this.platform.log.debug(`Status response: ${JSON.stringify(data)}`);
         this.updateStatus(data.power === '1', Number(data.height));
       });
